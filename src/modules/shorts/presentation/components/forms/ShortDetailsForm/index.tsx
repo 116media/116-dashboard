@@ -14,6 +14,9 @@ import { SelectOptionDetail } from "@/shared/presentation/ui/SelectOptions";
 
 const { Item } = Form;
 
+const SLUG_CHANGE_NOTE =
+    "Changer le titre change aussi l'adresse publique. L'ancienne adresse continuera de fonctionner et redirigera vers la nouvelle.";
+
 interface IShortDetailsFormProps {
     form: FormInstance<IUpdateShortCredentials>;
     error?: Failure | null | undefined;
@@ -41,6 +44,9 @@ const ShortDetailsForm: FC<IShortDetailsFormProps> = ({
     onVideoFileChange,
     onSubmit
 }) => {
+    const title = Form.useWatch("title", form);
+    const isRetitled = form.isFieldTouched("title") && Boolean(title);
+
     const dispatch = useAppDispatch();
 
     const { data: videos, loading: videosLoading } = useAppSelector(
@@ -77,7 +83,12 @@ const ShortDetailsForm: FC<IShortDetailsFormProps> = ({
         >
             <ErrorAlert error={error} showIcon closable banner={false} />
 
-            <Item name="title" label="Titre" rules={ShortsContentValidator.title("Titre")}>
+            <Item
+                name="title"
+                label="Titre"
+                rules={ShortsContentValidator.title("Titre")}
+                extra={isRetitled ? SLUG_CHANGE_NOTE : undefined}
+            >
                 <Input maxLength={200} placeholder="Titre du réel" />
             </Item>
 
