@@ -18,6 +18,9 @@ import { SelectOptionBadged, SelectOptionDetail } from "@/shared/presentation/ui
 import SwitchField from "@/shared/presentation/ui/SwitchField";
 
 const { Item } = Form;
+
+const SLUG_CHANGE_NOTE =
+    "Changer le titre change aussi l'adresse publique. L'ancienne adresse continuera de fonctionner et redirigera vers la nouvelle.";
 const { TextArea } = Input;
 
 interface IArticleDetailsFormProps {
@@ -51,6 +54,9 @@ const ArticleDetailsForm: FC<IArticleDetailsFormProps> = ({
     onImageUpload,
     onCoverFileChange
 }) => {
+    const title = Form.useWatch("title", form);
+    const isRetitled = form.isFieldTouched("title") && Boolean(title);
+
     const { data: categories } = useAppSelector(
         ({ catalog: { getAllCategories } }) => getAllCategories
     );
@@ -104,7 +110,12 @@ const ArticleDetailsForm: FC<IArticleDetailsFormProps> = ({
                 />
             </Item>
 
-            <Item name="title" label="Titre" rules={ArticlesContentValidator.title("Titre")}>
+            <Item
+                name="title"
+                label="Titre"
+                rules={ArticlesContentValidator.title("Titre")}
+                extra={isRetitled ? SLUG_CHANGE_NOTE : undefined}
+            >
                 <Input maxLength={200} placeholder="Titre de l'article" />
             </Item>
 
