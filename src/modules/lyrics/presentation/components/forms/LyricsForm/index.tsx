@@ -15,6 +15,9 @@ import { SelectOptionDetail } from "@/shared/presentation/ui/SelectOptions";
 
 const { Item } = Form;
 
+const SLUG_CHANGE_NOTE =
+    "Changer le titre change aussi l'adresse publique. L'ancienne adresse continuera de fonctionner et redirigera vers la nouvelle.";
+
 /**
  * Props for the LyricsForm component.
  *
@@ -22,11 +25,13 @@ const { Item } = Form;
  * @property {FormInstance<ICreateLyricsCredentials>} form - Ant Design form instance for field control
  * @property {Failure | null | undefined} error - Backend error to display in the alert
  * @property {(values: ICreateLyricsCredentials) => void} onSubmit - Callback when the form is submitted
+ * @property {boolean} [isEditing] - Whether the form edits existing lyrics rather than creating them
  */
 interface ILyricsFormProps {
     error: Failure | null | undefined;
     form: FormInstance<ICreateLyricsCredentials>;
     onSubmit: (values: ICreateLyricsCredentials) => void;
+    isEditing?: boolean;
 }
 
 /**
@@ -39,7 +44,10 @@ interface ILyricsFormProps {
  * picker, and optional video selector. Validation rules enforce
  * maximum lengths matching backend constraints.
  */
-const LyricsForm: FC<ILyricsFormProps> = ({ form, error, onSubmit }) => {
+const LyricsForm: FC<ILyricsFormProps> = ({ form, error, onSubmit, isEditing = false }) => {
+    const songTitle = Form.useWatch("songTitle", form);
+    const isRetitled = isEditing && form.isFieldTouched("songTitle") && Boolean(songTitle);
+
     const { data: videos } = useAppSelector(({ videos: { getVideos } }) => getVideos);
 
     const videoOptions = useMemo(
@@ -67,6 +75,7 @@ const LyricsForm: FC<ILyricsFormProps> = ({ form, error, onSubmit }) => {
                 name="songTitle"
                 label="Titre de la chanson"
                 rules={LyricsContentValidator.songTitle("Titre de la chanson")}
+                extra={isRetitled ? SLUG_CHANGE_NOTE : undefined}
             >
                 <Input maxLength={200} placeholder="Titre de la chanson" />
             </Item>
