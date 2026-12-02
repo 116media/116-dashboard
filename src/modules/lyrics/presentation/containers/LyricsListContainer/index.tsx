@@ -140,6 +140,7 @@ const LyricsListContainer: FC = () => {
                         form={updateLyrics.form}
                         error={updateLyrics.error}
                         onSubmit={updateLyrics.onSubmit}
+                        isEditing
                     />
                 </CreateEditModal>
             )}
